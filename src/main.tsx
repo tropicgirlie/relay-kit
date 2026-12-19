@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Activity,
   BookOpen,
-  Box,
+  ArrowUpRight,
+  Bot,
   Boxes,
+  Code2,
+  PenTool,
   Check,
   ChevronRight,
   Component,
@@ -21,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
+import "@fontsource-variable/bricolage-grotesque";
 import "./tokens.css";
 import "./style.css";
 import {
@@ -141,45 +144,83 @@ function TemplatePreview({ team }: { team: boolean }) {
     </div>
   );
 }
+const readers = [
+  {
+    icon: PenTool,
+    who: "Designers",
+    where: "Figma",
+    how: "A local plugin turns the colour tokens into editable variables.",
+    cmd: "npm run figma",
+  },
+  {
+    icon: Code2,
+    who: "Developers",
+    where: "React and Storybook",
+    how: "Typed components with one story for every supported state.",
+    cmd: "npm run storybook",
+  },
+  {
+    icon: Bot,
+    who: "Coding agents",
+    where: "MCP",
+    how: "Read-only tools return components, props, examples and tokens as JSON.",
+    cmd: "get_component",
+  },
+];
 function Overview() {
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">
-            <span />
-            DESIGN SYSTEM
-          </div>
-          <h1>System overview</h1>
-        </div>
-        <span className="version">v0.1.0</span>
-      </div>
-      <section className="hero">
+      <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <div className="hero-tag">
-            <Activity size={14} /> RELAY KIT
-          </div>
-          <h2>
-            Human + agent
-            <br />
-            design space<span>.</span>
-          </h2>
+          <h1 id="hero-title">A design system your coding agents can read.</h1>
           <p>
-            Expressive components, shared rules, and live templates
-            <br className="wide" /> for collaborative AI workflows.
+            Relay Kit keeps components, tokens and rules in one repository, and
+            serves them to people in the browser and to agents over MCP.
           </p>
           <div className="hero-actions">
             <a className="hero-button" href="#components">
               <Boxes size={16} />
-              Explore components
+              Browse components
             </a>
-            <a className="hero-button secondary" href="#about">
-              <Info size={16} />
-              How it works
+            <a className="hero-button secondary" href="#setup">
+              <Bot size={16} />
+              Connect an agent
             </a>
           </div>
         </div>
-        <Artwork />
+        <div className="hero-board">
+          <Artwork />
+        </div>
+      </section>
+      <section className="relay" aria-labelledby="relay-title">
+        <div className="section-heading">
+          <h2 id="relay-title">One source, three readers</h2>
+        </div>
+        <div className="relay-grid">
+          <div className="relay-source">
+            <span>Source of truth</span>
+            <code>src/tokens.css</code>
+            <code>src/catalog.json</code>
+            <code>src/components.tsx</code>
+            <p>Change it here once. Every reader picks it up.</p>
+          </div>
+          <ol className="relay-readers">
+            {readers.map((r) => (
+              <li key={r.who}>
+                <span className="relay-icon">
+                  <r.icon size={18} />
+                </span>
+                <div>
+                  <b>
+                    {r.who} <small>in {r.where}</small>
+                  </b>
+                  <p>{r.how}</p>
+                </div>
+                <code>{r.cmd}</code>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
       <section className="template-section">
         <div className="section-heading">
@@ -257,30 +298,40 @@ function Overview() {
 function Components() {
   const [status, setStatus] = useState<Status>("In review");
   const [rating, setRating] = useState<Feedback | undefined>(undefined);
-  const samples = [
+  const samples: Record<string, React.ReactNode> = {
+    AgentMark: (
     <div className="inline">
       <AgentMark agent="Scout" />
       <AgentMark agent="Echo" />
       <AgentMark agent="Pilot" />
-    </div>,
+    </div>
+    ),
+    StatusPill: (
     <div className="inline">
       <StatusPill status="Ready" />
       <StatusPill status="In review" />
       <StatusPill status="Approved" />
-    </div>,
-    <AgentMessage agent="Echo">
-      The release brief is ready for review.
-    </AgentMessage>,
-    <ReviewItem title="Publish brief" status={status} onDecision={setStatus} />,
-    <FeedbackBar value={rating} onRate={setRating} />,
-  ];
+    </div>
+    ),
+    AgentMessage: (
+      <AgentMessage agent="Echo">
+        The release brief is ready for review.
+      </AgentMessage>
+    ),
+    ReviewItem: (
+      <ReviewItem title="Publish brief" status={status} onDecision={setStatus} />
+    ),
+    FeedbackBar: <FeedbackBar value={rating} onRate={setRating} />,
+  };
   return (
     <div className="doc-stack">
-      {catalog.map((c, i) => (
+      {catalog.map((c) => (
         <section className="spec" key={c.name}>
           <h2>{c.name}</h2>
           <p>{c.description}</p>
-          <div className="spec-preview">{samples[i]}</div>
+          {samples[c.name] && (
+            <div className="spec-preview">{samples[c.name]}</div>
+          )}
           <CopyCode text={c.example} />
         </section>
       ))}
@@ -292,7 +343,7 @@ function Foundations() {
     <div className="spec">
       <h2>Color tokens</h2>
       <div className="swatches">
-        {[...tokens.matchAll(/--([\w-]+): (#[\da-f]+);/g)].map(
+        {[...tokens.matchAll(/--([\w-]+): (#[\da-fA-F]+);/g)].map(
           ([, name, hex]) => (
             <div key={name}>
               <i style={{ background: hex }} />
@@ -335,7 +386,7 @@ function About() {
     {
       name: "Agent routing (AGENTS.md / CLAUDE.md)",
       file: "Planned · < 150 lines",
-      role: "Top-level repo rules splitting hard constraints (tokens and JSON — never override) from soft guidance, telling agents to ask rather than invent.",
+      role: "Top-level repo rules splitting hard constraints (tokens and JSON, never overridden) from soft guidance, telling agents to ask rather than invent.",
       status: "In review",
     },
     {
@@ -350,7 +401,7 @@ function About() {
       <section className="spec">
         <h2>Whoever writes the agent files designs the product</h2>
         <div className="about-callout">
-          <strong>TL;DR:</strong> Relay Kit is not an AI agent itself — it is my
+          <strong>TL;DR:</strong> Relay Kit is not an AI agent itself. It is my
           design system built <em>for</em> coding agents. Whoever maintains the
           rules, tokens, and components inside this repository shapes every
           screen an agent builds.
@@ -363,7 +414,7 @@ function About() {
           </p>
           <p>
             With coding agents writing more of the UI, adoption works
-            differently. Agents do not need convincing — they follow whatever
+            differently. Agents do not need convincing: they follow whatever
             the repository tells them. Owning the files agents read means I can
             focus on product taste, system coherence, and the tricky edge cases
             instead of chasing handoffs.
@@ -402,7 +453,7 @@ function About() {
         <ol className="about-steps">
           <li>
             <strong>Review what is real:</strong> I open this live site (and
-            Storybook) to check how components actually look and feel — and
+            Storybook) to check how components actually look and feel, and
             review the diff of whatever changed underneath.
           </li>
           <li>
@@ -428,7 +479,7 @@ function About() {
       <section className="spec">
         <h2>Rules are easy. Exceptions are the real job.</h2>
         <p>
-          Agents are great at following rules — sometimes too great. Left alone,
+          Agents are great at following rules, sometimes too great. Left alone,
           an agent will either apply a rule where it breaks down, or spot a
           single special case and copy it everywhere across the app.
         </p>
@@ -474,7 +525,7 @@ function About() {
       <section className="spec">
         <h2>How Relay Kit grows (and what to watch out for)</h2>
         <p>
-          Having one clear owner keeps a small system fast and coherent — and
+          Having one clear owner keeps a small system fast and coherent, and
           writing every rule in the repo means design knowledge is never trapped
           in one person’s head.
         </p>
@@ -483,7 +534,7 @@ function About() {
             <strong>Next upgrades as we grow</strong>
             <ul>
               <li>
-                Separate proposing from merging — engineers and agents open pull
+                Separate proposing from merging: engineers and agents open pull
                 requests while design approves.
               </li>
               <li>
@@ -577,7 +628,7 @@ const descriptions = {
   components: "Inspect the building blocks used throughout the templates.",
   foundations: "The shared values behind the Relay Kit interface.",
   about:
-    "How I run Relay Kit as an agent-first design system — owning the rules, the exceptions, and the live site.",
+    "How I run Relay Kit as an agent-first design system: owning the rules, the exceptions, and the live site.",
   setup: "Run the kit locally and connect your design tools.",
   overview: "",
 };
@@ -650,13 +701,16 @@ function App() {
         </a>
         <button
           className="search"
+          aria-label="Search library"
+          aria-keyshortcuts="Meta+K Control+K"
           onClick={() => {
             setMenu(false);
             setSearch(true);
           }}
         >
           <Search size={16} />
-          Search library<kbd>⌘ K</kbd>
+          <span>Search</span>
+          <kbd>⌘K</kbd>
         </button>
         <nav>
           {sections.map((s) => (
@@ -677,15 +731,18 @@ function App() {
             </section>
           ))}
         </nav>
-        <div className="side-bottom">
-          <div className="kit-icon">
-            <Box size={19} />
-          </div>
-          <div>
-            <b>Relay Kit</b>
-            <small>Design system · v0.1.0</small>
-          </div>
-        </div>
+        <a
+          className="side-bottom"
+          href="https://github.com/tropicgirlie/relay-kit"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span>
+            <b>Source on GitHub</b>
+            <small>Version 0.1.0</small>
+          </span>
+          <ArrowUpRight size={16} />
+        </a>
       </aside>
       <div className="main-col">
         <header>
@@ -711,10 +768,6 @@ function App() {
             <Overview />
           ) : (
             <>
-              <div className="eyebrow">
-                <span />
-                {active.section.toUpperCase()}
-              </div>
               <h1>{active.title}</h1>
               <p className="lead">{descriptions[page]}</p>
               {page === "components" ? (

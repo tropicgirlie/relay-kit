@@ -7,7 +7,6 @@ import {
   ScanLine,
   ThumbsDown,
   ThumbsUp,
-  Waves,
   X,
 } from "lucide-react";
 
@@ -120,12 +119,40 @@ export function FeedbackBar({
     </div>
   );
 }
+/** The Relay Kit mark: an R whose leg is a separate stroke, the baton a
+ * person hands to an agent. Colours come from tokens so themes follow. */
+export function RelayMark({ size = 38 }: { size?: number }) {
+  return (
+    <svg
+      className="relay-mark"
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+    >
+      <rect width="64" height="64" rx="18" fill="var(--pine)" />
+      <path
+        d="M21 47V19h12a8.5 8.5 0 0 1 0 17h-6"
+        fill="none"
+        stroke="var(--paper)"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="relay-baton"
+        d="M36 40l6 7"
+        stroke="var(--signal)"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-mark">
-        <Waves size={23} />
-      </span>
+      <RelayMark />
       Relay Kit
     </span>
   );

@@ -78,7 +78,7 @@ export function TeamRoom() {
     setMessages((m) => [
       ...m,
       { who: "You", text: task },
-      { who: agent, text: responses[agent] + " — “" + task + "”" },
+      { who: agent, text: responses[agent] + ": “" + task + "”" },
     ]);
     setDraft("");
   }
