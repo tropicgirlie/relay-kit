@@ -1,7 +1,7 @@
 [
   {
     "name": "AgentMark",
-    "description": "Identify an agent consistently across a workflow.",
+    "description": "Identify an agent consistently across a workflow. Each agent has its own shape and tint: Scout a nine-sided cookie, Echo a four-leaf clover, Pilot a six-petal flower.",
     "props": { "agent": "Scout | Echo | Pilot" },
     "example": "<AgentMark agent=\"Scout\" />"
   },

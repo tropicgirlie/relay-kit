@@ -7,24 +7,30 @@ import {
   ScanLine,
   ThumbsDown,
   ThumbsUp,
-  Waves,
   X,
 } from "lucide-react";
+import { Shape, type ShapeName } from "./shapes";
 
-export const agents = {
-  Scout: { icon: Compass, role: "Research" },
-  Echo: { icon: AudioLines, role: "Synthesis" },
-  Pilot: { icon: ScanLine, role: "Coordination" },
+export const agents: Record<
+  "Scout" | "Echo" | "Pilot",
+  { icon: typeof Compass; role: string; shape: ShapeName }
+> = {
+  Scout: { icon: Compass, role: "Research", shape: "cookie9" },
+  Echo: { icon: AudioLines, role: "Synthesis", shape: "clover4" },
+  Pilot: { icon: ScanLine, role: "Coordination", shape: "flower6" },
 };
 export type Agent = keyof typeof agents;
+/** Each agent has its own expressive shape as well as its own tint, so
+ * identity never depends on colour alone. */
 export function AgentMark({ agent }: { agent: Agent }) {
-  const Icon = agents[agent].icon;
+  const { icon: Icon, shape } = agents[agent];
   return (
     <span
       className={"agent-mark " + agent.toLowerCase()}
       role="img"
       aria-label={agent}
     >
+      <Shape name={shape} className="agent-shape" />
       <Icon size={17} strokeWidth={1.8} />
     </span>
   );
@@ -120,12 +126,40 @@ export function FeedbackBar({
     </div>
   );
 }
+/** The Relay Kit mark: an R whose leg is a separate stroke, the baton a
+ * person hands to an agent. Colours come from tokens so themes follow. */
+export function RelayMark({ size = 38 }: { size?: number }) {
+  return (
+    <svg
+      className="relay-mark"
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+    >
+      <rect width="64" height="64" rx="18" fill="var(--pine)" />
+      <path
+        d="M21 47V19h12a8.5 8.5 0 0 1 0 17h-6"
+        fill="none"
+        stroke="var(--paper)"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="relay-baton"
+        d="M36 40l6 7"
+        stroke="var(--signal)"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-mark">
-        <Waves size={23} />
-      </span>
+      <RelayMark />
       Relay Kit
     </span>
   );

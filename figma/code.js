@@ -3,12 +3,20 @@ const colors = {
   "paper": "#f6f8fc",
   "surface": "#ffffff",
   "ink": "#16213e",
+  "ink-deep": "#0f1a33",
   "muted": "#53627c",
   "line": "#d9e1ee",
+  "tide": "#e9eef7",
   "pine": "#1d3b72",
+  "signal": "#3fc1a8",
+  "signal-ink": "#146b5c",
   "mint": "#bfe8f7",
   "violet": "#f3e4f5",
-  "sand": "#f9ead3"
+  "sand": "#f9ead3",
+  "scout": "#bfe8f7",
+  "echo": "#e8d2f1",
+  "pilot": "#f7deb3",
+  "container": "#dbe5f8"
 };
 // The build prepends colors from the shared token stylesheet.
 async function createLibrary() {
