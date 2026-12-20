@@ -38,6 +38,7 @@ import {
 } from "./components";
 import { TeamRoom, ReviewQueue } from "./Templates";
 import { Artwork, HeaderScene } from "./Artwork";
+import { Shape } from "./shapes";
 import catalog from "./catalog.json";
 import tokens from "./tokens.css?raw";
 const sections = [
@@ -103,6 +104,7 @@ function TemplatePreview({ team }: { team: boolean }) {
       aria-hidden="true"
       className={"template-art " + (team ? "art-team" : "art-review")}
     >
+      <Shape name={team ? "cookie9" : "clover4"} className="art-shape" />
       <div className="mock">
         <div className="mock-title">
           {team ? <MessagesSquare size={14} /> : <FileCheck2 size={14} />}
@@ -506,17 +508,20 @@ function About() {
             <span className="about-rule-tag">Generalize: yes</span>
           </div>
           <div className="about-card">
-            <strong>AgentMark &amp; Brand use 14px squircles, not full circles</strong>
+            <strong>Each agent owns one expressive shape</strong>
             <p>
-              <strong>Applies to:</strong> Agent avatars and brand emblem only.
+              <strong>Applies to:</strong> AgentMark only. Scout is a
+              nine-sided cookie, Echo a four-leaf clover, Pilot a six-petal
+              flower.
             </p>
             <p>
-              <strong>Why:</strong> Soft 14px squircles feel playful and
-              expressive while visually separating identities from full-pill
-              buttons, status chips, and 20px cards.
+              <strong>Why:</strong> Shape carries identity as well as colour, so
+              people who cannot tell the tints apart still know who is speaking.
+              Organic shapes also keep agents distinct from pill buttons, status
+              chips and rounded cards.
             </p>
             <span className="about-rule-tag no">
-              Generalize: no · Keep buttons full pills
+              Generalize: no. Do not invent shapes for other components
             </span>
           </div>
         </div>

@@ -9,21 +9,28 @@ import {
   ThumbsUp,
   X,
 } from "lucide-react";
+import { Shape, type ShapeName } from "./shapes";
 
-export const agents = {
-  Scout: { icon: Compass, role: "Research" },
-  Echo: { icon: AudioLines, role: "Synthesis" },
-  Pilot: { icon: ScanLine, role: "Coordination" },
+export const agents: Record<
+  "Scout" | "Echo" | "Pilot",
+  { icon: typeof Compass; role: string; shape: ShapeName }
+> = {
+  Scout: { icon: Compass, role: "Research", shape: "cookie9" },
+  Echo: { icon: AudioLines, role: "Synthesis", shape: "clover4" },
+  Pilot: { icon: ScanLine, role: "Coordination", shape: "flower6" },
 };
 export type Agent = keyof typeof agents;
+/** Each agent has its own expressive shape as well as its own tint, so
+ * identity never depends on colour alone. */
 export function AgentMark({ agent }: { agent: Agent }) {
-  const Icon = agents[agent].icon;
+  const { icon: Icon, shape } = agents[agent];
   return (
     <span
       className={"agent-mark " + agent.toLowerCase()}
       role="img"
       aria-label={agent}
     >
+      <Shape name={shape} className="agent-shape" />
       <Icon size={17} strokeWidth={1.8} />
     </span>
   );

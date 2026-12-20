@@ -12,7 +12,11 @@ const colors = {
   "signal-ink": "#146b5c",
   "mint": "#bfe8f7",
   "violet": "#f3e4f5",
-  "sand": "#f9ead3"
+  "sand": "#f9ead3",
+  "scout": "#bfe8f7",
+  "echo": "#e8d2f1",
+  "pilot": "#f7deb3",
+  "container": "#dbe5f8"
 };
 // The build prepends colors from the shared token stylesheet.
 async function createLibrary() {
